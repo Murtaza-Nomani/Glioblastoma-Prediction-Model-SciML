@@ -77,11 +77,18 @@ def load_inputs(files: Dict[str, Optional[Path]]) -> np.ndarray:
 
 
 class UNetEnsemble:
-    def __init__(self, weights_dir: Path, device: Optional[str] = None, model_names: Sequence[str] = MODEL_NAMES):
+    def __init__(
+        self,
+        weights_dir: Path,
+        device: Optional[str] = None,
+        model_names: Sequence[str] = MODEL_NAMES,
+    ):
         self.device = pick_device(device)
         self.model_names = list(model_names)
         self.state_dicts = {
-            n: torch.load(Path(weights_dir) / f"{n}.tar", map_location="cpu", weights_only=True)
+            n: torch.load(
+                Path(weights_dir) / f"{n}.tar", map_location="cpu", weights_only=True
+            )
             for n in self.model_names
         }
         self.net = BrainNet().to(self.device).eval()
@@ -101,7 +108,9 @@ class UNetEnsemble:
         return out, sl
 
 
-def postprocess(mean_raw_padded: np.ndarray, crop: tuple, brain_mask: Optional[np.ndarray]) -> np.ndarray:
+def postprocess(
+    mean_raw_padded: np.ndarray, crop: tuple, brain_mask: Optional[np.ndarray]
+) -> np.ndarray:
     """Container post-processing: smooth on padded volume, crop, apply filled brain mask."""
     sm = gaussian_filter(mean_raw_padded, sigma=1.0)[crop]
     if brain_mask is not None:
@@ -110,10 +119,16 @@ def postprocess(mean_raw_padded: np.ndarray, crop: tuple, brain_mask: Optional[n
     return sm.astype(np.float32)
 
 
-def plan_score(pred_logits: np.ndarray, tumor_seg: np.ndarray, brain_mask: np.ndarray, weight: float = 0.2) -> np.ndarray:
+def plan_score(
+    pred_logits: np.ndarray,
+    tumor_seg: np.ndarray,
+    brain_mask: np.ndarray,
+    weight: float = 0.2,
+) -> np.ndarray:
     """Paper post-processing before iso-volumetric planning (container create_plans, EORTC core):
     (1 - weight) * distance fade of the tumor core (1 inside, 0.5 -> 0 outside) + weight * sigmoid(prediction).
-    Values lie in [0, 1], so PredictGBM's clip + top-k plan generation preserves the ranking."""
+    Values lie in [0, 1], so PredictGBM's clip + top-k plan generation preserves the ranking.
+    """
     from scipy.ndimage import distance_transform_edt
 
     bm = binary_fill_holes(brain_mask > 0)
@@ -131,10 +146,12 @@ def load_raw_models(npz_path: Path):
     return {k: z[k] for k in z.files}
 
 
-def ensemble_from_raw(z: dict, model_idx: Sequence[int], brain_mask: np.ndarray) -> np.ndarray:
+def ensemble_from_raw(
+    z: dict, model_idx: Sequence[int], brain_mask: np.ndarray
+) -> np.ndarray:
     """Rebuild the container output (mean of selected members, smoothed, cropped, masked) from saved raw outputs."""
     lo, hi, ps, cs = z["lo"], z["hi"], z["padded_shape"], z["crop_start"]
     pad = np.zeros(tuple(ps), np.float32)
-    pad[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]] = z["raw"][list(model_idx)].mean(0)
+    pad[lo[0] : hi[0], lo[1] : hi[1], lo[2] : hi[2]] = z["raw"][list(model_idx)].mean(0)
     crop = tuple(slice(int(c), int(c) + s) for c, s in zip(cs, IMAGE_SHAPE))
     return postprocess(pad, crop, brain_mask)

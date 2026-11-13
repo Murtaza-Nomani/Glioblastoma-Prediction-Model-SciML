@@ -27,19 +27,19 @@ def find_reference_image(candidate_paths, fallback_path=None, patient_dir=None):
         "Could not find a reference image. Check that /mlcube_io0 is mounted and contains patient NIfTI files."
     )
 
-def create_empty_nifti(path_to_new_file, path_to_reference_image, type='zero'):
 
+def create_empty_nifti(path_to_new_file, path_to_reference_image, type="zero"):
     # Load with nibabel so we can explicitly set the affine and header
     img_to_copy_affine_from = nib.load(path_to_reference_image)
 
     # Attach the correct affine
-    if type == 'zero':
+    if type == "zero":
         zero_data = np.zeros_like(img_to_copy_affine_from.get_fdata())
-    elif type == 'one':
+    elif type == "one":
         zero_data = np.ones_like(img_to_copy_affine_from.get_fdata())
     else:
         raise ValueError(f"Invalid type '{type}' specified. Use 'zero' or 'one'.")
-    
+
     hdr = img_to_copy_affine_from.header.copy()
     affine = img_to_copy_affine_from.affine
 
@@ -59,15 +59,17 @@ def create_empty_nifti(path_to_new_file, path_to_reference_image, type='zero'):
         print(f"Error writing segmentation image with nibabel: {e}")
     return
 
-def save_to_nifti(array, path, image_like=None):
 
+def save_to_nifti(array, path, image_like=None):
     if not isinstance(array, np.ndarray):
         array = array.numpy()
-    
+
     if image_like is not None:
         image_like = nib.load(image_like)
-        new_img = nib.Nifti1Image(array, affine=image_like.affine, header=image_like.header)
-    else: 
+        new_img = nib.Nifti1Image(
+            array, affine=image_like.affine, header=image_like.header
+        )
+    else:
         new_img = ants.from_numpy(array)
     try:
         nib.save(new_img, path)
@@ -75,6 +77,7 @@ def save_to_nifti(array, path, image_like=None):
         print(f"Error writing segmentation image: {e}")
 
     return
+
 
 def remove_padding(image: np.ndarray, target_shape: Tuple[int]) -> np.ndarray:
     """
@@ -95,19 +98,27 @@ def remove_padding(image: np.ndarray, target_shape: Tuple[int]) -> np.ndarray:
             squeezed_img = squeezed_img.unsqueeze(0)  # Add batch dimension if missing
         if squeezed_img.ndim == 4:
             squeezed_img = squeezed_img.unsqueeze(0)  # Add channel dimension if missing
-    else:   
+    else:
         if squeezed_img.ndim == 3:
-            squeezed_img = np.expand_dims(squeezed_img, axis=0)  # Add batch dimension if missing
+            squeezed_img = np.expand_dims(
+                squeezed_img, axis=0
+            )  # Add batch dimension if missing
         if squeezed_img.ndim == 4:
-            squeezed_img = np.expand_dims(squeezed_img, axis=0)  # Add channel dimension if missing
+            squeezed_img = np.expand_dims(
+                squeezed_img, axis=0
+            )  # Add channel dimension if missing
 
     if len(target_shape) == 3:
-        target_shape = [1, 1] + list(target_shape)  # Add batch and channel dimensions if missing
+        target_shape = [1, 1] + list(
+            target_shape
+        )  # Add batch and channel dimensions if missing
     elif len(target_shape) == 4:
         target_shape = [1] + list(target_shape)  # Add batch dimension if missing
-        
+
     # Compute the cropping indices
-    diff_x, diff_y, diff_z = [squeezed_img.shape[i] - target_shape[i] for i in range(2, 5)]
+    diff_x, diff_y, diff_z = [
+        squeezed_img.shape[i] - target_shape[i] for i in range(2, 5)
+    ]
     start_x = math.floor(diff_x / 2)
     end_x = -math.ceil(diff_x / 2) if diff_x != 0.0 else None
     start_y = math.floor(diff_y / 2)
@@ -118,24 +129,34 @@ def remove_padding(image: np.ndarray, target_shape: Tuple[int]) -> np.ndarray:
     squeezed_img = squeezed_img[:, :, start_x:end_x, start_y:end_y, start_z:end_z]
     if torch.is_tensor(image):
         if dimensionality == 3:
-            image = squeezed_img.squeeze(0).squeeze(0)  # Remove batch dimension if originally 3D
+            image = squeezed_img.squeeze(0).squeeze(
+                0
+            )  # Remove batch dimension if originally 3D
         elif dimensionality == 4:
-            image = squeezed_img.squeeze(0)  # Remove batch and channel dimensions if originally 4D
-        else: 
+            image = squeezed_img.squeeze(
+                0
+            )  # Remove batch and channel dimensions if originally 4D
+        else:
             image = squeezed_img
 
     else:
         if dimensionality == 3:
-            image = np.squeeze(np.squeeze(squeezed_img, axis=0), axis=0)  # Remove batch dimension if originally 3D
+            image = np.squeeze(
+                np.squeeze(squeezed_img, axis=0), axis=0
+            )  # Remove batch dimension if originally 3D
         elif dimensionality == 4:
-            image = np.squeeze(squeezed_img, axis=0)  # Remove batch and channel dimensions if originally 4D
-        else: 
+            image = np.squeeze(
+                squeezed_img, axis=0
+            )  # Remove batch and channel dimensions if originally 4D
+        else:
             image = squeezed_img
 
     return image
 
+
 def load_segmentation(filepath) -> np.ndarray:
     return np.rint(load_mri_data(str(filepath))).astype(np.int32)
+
 
 def load_mri_data(filepath) -> np.ndarray:
     img = nib.load(str(filepath))

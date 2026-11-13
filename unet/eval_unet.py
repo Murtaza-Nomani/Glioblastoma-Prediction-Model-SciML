@@ -61,8 +61,13 @@ def eval_one(args):
     affine = nib.load(str(bmfile)).affine
     seg, bm, rec = load(tumorseg), load(bmfile), np.rint(load(recfile))
 
-    row = dict(patient_id=pid, dataset=dataset_of(pid),
-               has_adc=any((pdir / n).is_file() for n in ("adc.nii.gz", "adc_bet_normalized.nii.gz")))
+    row = dict(
+        patient_id=pid,
+        dataset=dataset_of(pid),
+        has_adc=any(
+            (pdir / n).is_file() for n in ("adc.nii.gz", "adc_bet_normalized.nii.gz")
+        ),
+    )
 
     preds = {}
     released = pdir / "unet_pred.nii.gz"
@@ -74,7 +79,10 @@ def eval_one(args):
     raw_npz = unet_dir / pid / "raw_models.npz" if unet_dir else None
     if raw_npz is not None and raw_npz.is_file():
         z = load_raw_models(raw_npz)
-        fold_preds = [ensemble_from_raw(z, [e * N_FOLDS + f for e in range(N_ENS)], bm) for f in range(N_FOLDS)]
+        fold_preds = [
+            ensemble_from_raw(z, [e * N_FOLDS + f for e in range(N_ENS)], bm)
+            for f in range(N_FOLDS)
+        ]
         all15 = ensemble_from_raw(z, range(N_FOLDS * N_ENS), bm)
         preds["ours_all15"] = plan_score(all15, seg, bm)
         if released.is_file():
@@ -82,8 +90,12 @@ def eval_one(args):
             corrs = [np.corrcoef(fp[m], rel[m])[0, 1] for fp in fold_preds]
             order = np.argsort(corrs)[::-1]
             fold = int(order[0])
-            row.update(test_fold=fold + 1, fold_corr=corrs[fold], fold_corr_2nd=corrs[order[1]],
-                       oof_maxabs_vs_released=float(np.abs(fold_preds[fold] - rel)[m].max()))
+            row.update(
+                test_fold=fold + 1,
+                fold_corr=corrs[fold],
+                fold_corr_2nd=corrs[order[1]],
+                oof_maxabs_vs_released=float(np.abs(fold_preds[fold] - rel)[m].max()),
+            )
             preds["ours_oof"] = plan_score(fold_preds[fold], seg, bm)
 
     with tempfile.TemporaryDirectory() as td:
@@ -94,8 +106,11 @@ def eval_one(args):
             img.set_data_dtype(np.float32)
             nib.save(img, str(f))
             res, std_nii, model_nii = evaluate_tumor_model(
-                tumorseg_file=tumorseg, recurrence_file=recfile, pred_file=f,
-                brain_mask_file=bmfile, ctv_margin=15,
+                tumorseg_file=tumorseg,
+                recurrence_file=recfile,
+                pred_file=f,
+                brain_mask_file=bmfile,
+                ctv_margin=15,
             )
             std_plan = np.asarray(std_nii.dataobj)
             plan = np.asarray(model_nii.dataobj)
@@ -118,12 +133,19 @@ def eval_one(args):
 
 def summarize(df: pd.DataFrame) -> pd.DataFrame:
     cols = [c for c in df.columns if c.endswith("_enh") or c.endswith("_core")]
-    groups = {"RHUH": df[df.dataset == "RHUH"], "TUM-GBM": df[df.dataset == "TUM-GBM"],
-              "LUMIERE": df[df.dataset == "LUMIERE"], "DIFFUSION": df[df.has_adc & (df.dataset != "RHUH")],
-              "PREDICT-GBM": df}
+    groups = {
+        "RHUH": df[df.dataset == "RHUH"],
+        "TUM-GBM": df[df.dataset == "TUM-GBM"],
+        "LUMIERE": df[df.dataset == "LUMIERE"],
+        "DIFFUSION": df[df.has_adc & (df.dataset != "RHUH")],
+        "PREDICT-GBM": df,
+    }
     out = {}
     for g, d in groups.items():
-        out[g] = {c: f"{100 * d[c].mean():.2f} ± {100 * d[c].std(ddof=1) / np.sqrt(d[c].count()):.2f}" for c in cols}
+        out[g] = {
+            c: f"{100 * d[c].mean():.2f} ± {100 * d[c].std(ddof=1) / np.sqrt(d[c].count()):.2f}"
+            for c in cols
+        }
         out[g]["N"] = len(d)
     return pd.DataFrame(out).T
 
@@ -136,11 +158,17 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
 
-    patients = sorted(p for p in args.data_dir.iterdir() if p.is_dir() and (p / "recurrence_preop.nii.gz").is_file())
+    patients = sorted(
+        p
+        for p in args.data_dir.iterdir()
+        if p.is_dir() and (p / "recurrence_preop.nii.gz").is_file()
+    )
     print(f"Evaluating {len(patients)} patients", flush=True)
     with Pool(args.workers) as pool:
         rows = []
-        for i, r in enumerate(pool.imap_unordered(eval_one, [(p, args.unet_dir) for p in patients])):
+        for i, r in enumerate(
+            pool.imap_unordered(eval_one, [(p, args.unet_dir) for p in patients])
+        ):
             rows.append(r)
             if (i + 1) % 20 == 0:
                 print(f"  {i + 1}/{len(patients)}", flush=True)

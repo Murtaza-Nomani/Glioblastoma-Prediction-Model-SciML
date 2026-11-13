@@ -9,14 +9,14 @@ import numpy as np
 from monai.networks.nets import UNet
 from utils import load_segmentation
 
-class BrainNet(UNet):
 
+class BrainNet(UNet):
     def __init__(self):
         """
         Initializes the UNet model.
 
         """
-        norm = 'instance' 
+        norm = "instance"
         super().__init__(
             spatial_dims=3,
             in_channels=7,
@@ -25,7 +25,7 @@ class BrainNet(UNet):
             strides=(2, 2, 2, 2, 2),
             act=("leakyrelu", {"negative_slope": math.exp(-2), "inplace": True}),
             dropout=0.0,
-            norm=norm
+            norm=norm,
         )
         self.original_image_dim = [240, 240, 155]
 
@@ -42,5 +42,3 @@ class BrainNet(UNet):
         outputs = self.model(x)
 
         return outputs
-
-    

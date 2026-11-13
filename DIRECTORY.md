@@ -62,7 +62,30 @@ From the project root on this machine, run the following command or open the not
 .venv/bin/python -m jupyterlab notebooks/predictgbm_eda.ipynb
 ```
 
-For a fresh checkout of the team repository after the project files are committed, initialize the pinned code with `git submodule update --init`. Obtain the two benchmark and ADC/PET tarballs from the linked dataset release and extract them into `data/` so the paths match the table. With Python 3.11, the following commands create a notebook environment and its kernel.
+### Download the notebook data on a fresh checkout
+
+From the repository root on macOS or Linux, run the commands below. The two archives total 21.1 GB. Allow about 45 GB of free disk space for both the downloads and the extracted images. The URLs point to the same release used for the saved notebook outputs. [Publisher’s dataset](https://huggingface.co/datasets/LZimmer/PREDICT-GBM/tree/a590fa11daed9b2b32a196db38ed8f982b3263e1)
+
+```sh
+release=https://huggingface.co/datasets/LZimmer/PREDICT-GBM/resolve/a590fa11daed9b2b32a196db38ed8f982b3263e1
+mkdir -p data/release data/adc_pet
+curl -fL --retry 3 -C - -o data/release/predict_gbm.tar.gz "$release/predict_gbm.tar.gz" &&
+  tar -xzf data/release/predict_gbm.tar.gz -C data
+curl -fL --retry 3 -C - -o data/release/predict_gbm_adc_pet.tar.gz "$release/predict_gbm_adc_pet.tar.gz" &&
+  tar -xzf data/release/predict_gbm_adc_pet.tar.gz -C data/adc_pet --strip-components=4
+```
+
+The supplement stores its patient folders four directories deep. Stripping those directories puts each image where the notebook looks for it. Check the extracted counts with these commands.
+
+```sh
+find data/predict_gbm -name tumor_seg.nii.gz | wc -l  # 243
+find data/adc_pet -name adc.nii.gz | wc -l            # 152
+find data/adc_pet -name fet.nii.gz | wc -l            # 48
+```
+
+### Set up Python on a fresh checkout
+
+Initialize the pinned pipeline with `git submodule update --init`. With Python 3.11, the following commands create a notebook environment and its kernel.
 
 ```sh
 python3.11 -m venv .venv

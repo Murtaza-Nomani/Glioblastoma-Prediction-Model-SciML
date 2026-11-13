@@ -1,0 +1,3 @@
+[submodule "PredictGBM"]
+	path = PredictGBM
+	url = https://github.com/BrainLesion/PredictGBM.git

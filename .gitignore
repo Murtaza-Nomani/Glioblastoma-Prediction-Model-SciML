@@ -3,3 +3,9 @@
 .ipynb_checkpoints/
 __pycache__/
 .DS_Store
+notebooks/gliodil.ipynb
+gliodil.pdf
+pinngbm.pdf
+predictgbm.pdf
+PEDS.pdf
+diffopt.pdf

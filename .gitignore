@@ -12,3 +12,8 @@ diffopt.pdf
 notebooks/tumor_seg_axial.mp4
 notebooks/tumor_seg_coronal.mp4
 
+
+# development notebooks: kept locally, not tracked
+notebooks/peds_gbm.ipynb
+notebooks/peds_gbm_v1.ipynb
+notebooks/peds_test_eval.ipynb

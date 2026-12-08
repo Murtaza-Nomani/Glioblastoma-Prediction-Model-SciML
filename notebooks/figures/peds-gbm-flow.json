@@ -1,0 +1,190 @@
+{
+  "version": "32.8.0",
+  "pages": [
+    {
+      "id": "hQbb7aHyomWqDKqw9raf",
+      "name": "Page-1",
+      "cells": [
+        {
+          "id": "1",
+          "type": "layer"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-21",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-1",
+          "type": "node",
+          "parent": "1",
+          "label": "White Matter Map",
+          "html": "<font style=\"font-size: 16px;\">White Matter Map</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-3",
+          "type": "node",
+          "parent": "1",
+          "label": "Grey Matter Map",
+          "html": "<font style=\"font-size: 16px;\">Grey Matter Map</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-4",
+          "type": "node",
+          "parent": "1",
+          "label": "CSF Map",
+          "html": "<font style=\"font-size: 16px;\">CSF Map</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-5",
+          "type": "node",
+          "parent": "1",
+          "label": "Tumor Segmentation",
+          "html": "<font style=\"font-size: 16px;\">Tumor Segmentation</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-6",
+          "type": "node",
+          "parent": "1",
+          "label": "Reaction Diffusion PDE",
+          "html": "<font style=\"font-size: 16px;\">Reaction Diffusion PDE</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-8",
+          "type": "node",
+          "parent": "1",
+          "label": "Heuristically estimate PDE parameters",
+          "html": "<font style=\"font-size: 16px;\">Heuristically estimate PDE parameters</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-10",
+          "type": "edge",
+          "parent": "1"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-11",
+          "type": "node",
+          "parent": "1",
+          "label": "Simulate PDE",
+          "html": "<font style=\"font-size: 16px;\">Simulate PDE</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-12",
+          "type": "edge",
+          "parent": "1"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-16",
+          "type": "edge",
+          "parent": "1",
+          "source": "F-iJVaJ194UktXhpNpMo-5",
+          "target": "F-iJVaJ194UktXhpNpMo-8"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-17",
+          "type": "edge",
+          "parent": "1",
+          "source": "F-iJVaJ194UktXhpNpMo-5",
+          "target": "F-iJVaJ194UktXhpNpMo-11"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-18",
+          "type": "edge",
+          "parent": "1",
+          "source": "F-iJVaJ194UktXhpNpMo-3",
+          "target": "F-iJVaJ194UktXhpNpMo-11"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-19",
+          "type": "edge",
+          "parent": "1",
+          "source": "F-iJVaJ194UktXhpNpMo-1",
+          "target": "F-iJVaJ194UktXhpNpMo-11"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-22",
+          "type": "node",
+          "parent": "1",
+          "label": "PDE time steps for recurrence",
+          "html": "<font style=\"font-size: 16px;\">PDE time steps for recurrence</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-23",
+          "type": "edge",
+          "parent": "1"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-24",
+          "type": "edge",
+          "parent": "1",
+          "label": "Neural Network",
+          "html": "<font style=\"font-size: 20px;\">Neural Network</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-25",
+          "type": "node",
+          "parent": "1"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-26",
+          "type": "node",
+          "parent": "1",
+          "label": "Coarse Grey Matter Map",
+          "html": "<font style=\"font-size: 16px;\">Coarse Grey Matter Map</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-27",
+          "type": "node",
+          "parent": "1",
+          "label": "Coarse White Matter Map",
+          "html": "<font style=\"font-size: 16px;\">Coarse White Matter Map</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-28",
+          "type": "node",
+          "parent": "1",
+          "label": "Learnt PDE parameters",
+          "html": "<font style=\"font-size: 16px;\">Learnt PDE parameters</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-30",
+          "type": "edge",
+          "parent": "1"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-31",
+          "type": "edge",
+          "parent": "1",
+          "source": "F-iJVaJ194UktXhpNpMo-25"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-34",
+          "type": "node",
+          "parent": "1",
+          "label": "Tumor Recurrence via PDE simulation",
+          "html": "<font style=\"font-size: 16px;\">Tumor Recurrence via PDE simulation</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-35",
+          "type": "node",
+          "parent": "1",
+          "label": "Inputs",
+          "html": "<font style=\"font-size: 20px;\">Inputs</font>"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-37",
+          "type": "edge",
+          "parent": "1",
+          "source": "F-iJVaJ194UktXhpNpMo-34"
+        },
+        {
+          "id": "F-iJVaJ194UktXhpNpMo-38",
+          "type": "node",
+          "parent": "F-iJVaJ194UktXhpNpMo-37",
+          "label": "Backpropagate\nLoss",
+          "html": "Backpropagate<div>Loss</div>"
+        }
+      ]
+    }
+  ]
+}

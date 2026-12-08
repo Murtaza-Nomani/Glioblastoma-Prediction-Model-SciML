@@ -16,6 +16,16 @@ The model is in [`model/`](model):
 | `train.py` | training loop with checkpoints, the two-stage recipe, ensemble prediction |
 | `evaluate.py` | 1-mm PREDICT-GBM coverage for PEDS, SOC and the released benchmark models |
 
+## Getting the data
+
+Both using the trained model and training from scratch read the PREDICT-GBM patients from `data/`. Download the dataset from Hugging Face by running [`get_hf_files.sh`](get_hf_files.sh) from the repository root:
+
+```bash
+bash get_hf_files.sh
+```
+
+This fetches the pinned dataset release and extracts the patient folders into `data/` (the ADC / PET images go to `data/adc_pet/`).
+
 ## Loading and using it
 
 **Trained weights.** The trained 4-mm model, the 3-seed ensemble behind the results below, is in [`weights/peds_gbm_4mm/`](weights/peds_gbm_4mm):
